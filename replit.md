@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a technical analysis web application for screening Indian stocks listed on NSE/BSE exchanges. The application filters stocks trading below their 200 EMA on 4-hour charts and identifies bullish candlestick patterns (Engulfing, Hammer, Morning Star, Doji). Built with a modern React frontend and Express backend, it provides real-time stock data analysis with an interface inspired by professional trading platforms like TradingView and Bloomberg Terminal.
+This is a technical analysis web application for screening Indian stocks listed on NSE/BSE exchanges. The application features multiple tabs for different screening strategies: technical analysis tabs (B200 EMA, A200 EMA), fundamental analysis tabs (EQUITY AI, AISwing), a Home tab with stock search and charts, an All Stocks tab with the complete watchlist, and an Auto Stocks tab featuring 34 major automobile & auto-ancillary companies. Built with a modern React frontend and Express backend, it provides real-time stock data analysis with an interface inspired by professional trading platforms like TradingView and Bloomberg Terminal.
 
 ## User Preferences
 
@@ -31,6 +31,11 @@ Preferred communication style: Simple, everyday language.
 - Data visualization using Recharts for stock price charts
 - Form handling with React Hook Form and Zod validation
 - Custom hooks for mobile detection and toast notifications
+- **Tab System**: Seven permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks, Auto Stocks) plus dynamic tabs for individual stock details
+  - Permanent tabs are non-closable via TabType union guard
+  - AutoStocksTab: 34 automobile sector companies including major OEMs (MARUTI, TATAMOTORS, M&M, BAJAJ-AUTO, HEROMOTOCO) and component manufacturers
+  - AllStocksTab: Complete watchlist of 64 stocks across all sectors
+  - Both tabs feature alphabetical sorting, search/filter, and manual refresh capability
 
 **State Management Strategy**
 - Server state via TanStack Query with conservative caching (staleTime: Infinity)
@@ -51,6 +56,7 @@ Preferred communication style: Simple, everyday language.
 - Timeout protection on external API calls (10-second default)
 - **Intelligent batching**: Large symbol lists split into chunks of 10 stocks, fetched in parallel to avoid timeouts
 - Error handling with appropriate HTTP status codes and graceful degradation for partial failures
+- **URL Encoding**: Symbol parameters properly encoded using `encodeURIComponent()` to handle special characters (e.g., "&" in "M&M", "-" in "BAJAJ-AUTO")
 
 **Code Organization**
 - `server/routes.ts`: API route definitions, external API integration, and batch request orchestration

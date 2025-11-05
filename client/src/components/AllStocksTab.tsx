@@ -190,14 +190,14 @@ export function AllStocksTab() {
                       {formatNumber(stock.last_price)}
                     </td>
                     <td className={`p-3 text-right font-mono ${
-                      (stock.change || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                      (Number(stock.change) || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                     }`}>
-                      {(stock.change || 0) >= 0 ? '+' : ''}{(stock.change || 0).toFixed(2)}
+                      {(Number(stock.change) || 0) >= 0 ? '+' : ''}{(Number(stock.change) || 0).toFixed(2)}
                     </td>
                     <td className={`p-3 text-right font-mono ${
-                      (stock.percent_change || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                      (Number(stock.percent_change) || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                     }`}>
-                      {(stock.percent_change || 0) >= 0 ? '+' : ''}{(stock.percent_change || 0).toFixed(2)}%
+                      {(Number(stock.percent_change) || 0) >= 0 ? '+' : ''}{(Number(stock.percent_change) || 0).toFixed(2)}%
                     </td>
                     <td className="p-3 text-right font-mono text-sm">
                       {formatMarketCap(stock.market_cap)}
