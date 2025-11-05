@@ -133,6 +133,82 @@ const MOCK_STOCKS_ABOVE_200 = [
   },
 ];
 
+//todo: remove mock functionality
+const MOCK_EQUITY_AI_STOCKS = [
+  {
+    symbol: "ASIANPAINT",
+    currentPrice: 2845.60,
+    promoterHolding: 52.8,
+    promoterChange: 0.5,
+    earningsYield: 8.4,
+    pledgedPercent: 0.0,
+    priceToFCF: 12.5,
+    evToEbitda: 8.2,
+    pegRatio: 0.85,
+    salesGrowth: 12.4,
+    profitGrowth: 18.6,
+    interestCoverage: 4.2,
+    currentRatio: 1.8,
+    priceToSales: 6.2,
+    return3M: 5.2,
+    return6M: 12.8,
+  },
+  {
+    symbol: "PIDILITIND",
+    currentPrice: 2620.40,
+    promoterHolding: 51.5,
+    promoterChange: 0.2,
+    earningsYield: 9.1,
+    pledgedPercent: 0.0,
+    priceToFCF: 11.8,
+    evToEbitda: 7.5,
+    pegRatio: 0.72,
+    salesGrowth: 14.2,
+    profitGrowth: 20.5,
+    interestCoverage: 5.8,
+    currentRatio: 2.1,
+    priceToSales: 5.8,
+    return3M: 8.5,
+    return6M: 15.2,
+  },
+  {
+    symbol: "DMART",
+    currentPrice: 3540.25,
+    promoterHolding: 75.2,
+    promoterChange: 0.0,
+    earningsYield: 8.8,
+    pledgedPercent: 0.0,
+    priceToFCF: 14.2,
+    evToEbitda: 9.1,
+    pegRatio: 0.95,
+    salesGrowth: 16.8,
+    profitGrowth: 22.4,
+    interestCoverage: 6.5,
+    currentRatio: 1.6,
+    priceToSales: 7.1,
+    return3M: 3.8,
+    return6M: 11.5,
+  },
+  {
+    symbol: "BAJAJFINSV",
+    currentPrice: 1685.80,
+    promoterHolding: 60.5,
+    promoterChange: 0.1,
+    earningsYield: 10.2,
+    pledgedPercent: 0.0,
+    priceToFCF: 10.5,
+    evToEbitda: 6.8,
+    pegRatio: 0.68,
+    salesGrowth: 18.5,
+    profitGrowth: 25.2,
+    interestCoverage: 4.8,
+    currentRatio: 1.9,
+    priceToSales: 4.2,
+    return3M: 6.5,
+    return6M: 14.8,
+  },
+];
+
 const BULLISH_PATTERNS = [
   "Bullish Engulfing",
   "Hammer",
@@ -154,17 +230,18 @@ const BEARISH_PATTERNS = [
 type Tab = {
   id: number;
   name: string;
-  type: "home" | "below200" | "above200";
+  type: "home" | "below200" | "above200" | "equityai";
 };
 
 export function StockScreener() {
   const [tabs, setTabs] = useState<Tab[]>([
     { id: 0, name: "Home", type: "home" },
     { id: 1, name: "B200 EMA", type: "below200" },
-    { id: 2, name: "A200 EMA", type: "above200" }
+    { id: 2, name: "A200 EMA", type: "above200" },
+    { id: 3, name: "EQUITY AI", type: "equityai" }
   ]);
   const [activeTabId, setActiveTabId] = useState(0);
-  const [nextTabId, setNextTabId] = useState(3);
+  const [nextTabId, setNextTabId] = useState(4);
   
   const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>(BULLISH_PATTERNS);
@@ -172,9 +249,24 @@ export function StockScreener() {
   const [isScanning, setIsScanning] = useState(false);
   const [belowResults, setBelowResults] = useState(MOCK_STOCKS_BELOW_200);
   const [aboveResults, setAboveResults] = useState(MOCK_STOCKS_ABOVE_200);
+  const [equityAiResults, setEquityAiResults] = useState(MOCK_EQUITY_AI_STOCKS);
   const [selectedStock, setSelectedStock] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  
+  // EQUITY AI filters
+  const [promoterHolding, setPromoterHolding] = useState([50]);
+  const [earningsYield, setEarningsYield] = useState([8]);
+  const [pledgedPercent, setPledgedPercent] = useState([5]);
+  const [priceToFCF, setPriceToFCF] = useState([15]);
+  const [evToEbitda, setEvToEbitda] = useState([10]);
+  const [pegRatio, setPegRatio] = useState([1]);
+  const [salesGrowth, setSalesGrowth] = useState([10]);
+  const [profitGrowth, setProfitGrowth] = useState([15]);
+  const [interestCoverage, setInterestCoverage] = useState([3]);
+  const [currentRatio, setCurrentRatio] = useState([1.5]);
+  const [return3M, setReturn3M] = useState([0]);
+  const [return6M, setReturn6M] = useState([10]);
 
   const addTab = (tabType: "below200" | "above200") => {
     const isBelow = tabType === "below200";
@@ -192,9 +284,9 @@ export function StockScreener() {
   const closeTab = (tabId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     
-    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA)
+    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI)
     const tab = tabs.find(t => t.id === tabId);
-    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200");
+    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai");
     if (tabs.length <= 1 || isPermanentTab) return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
@@ -213,6 +305,7 @@ export function StockScreener() {
       setIsScanning(false);
       setBelowResults(MOCK_STOCKS_BELOW_200);
       setAboveResults(MOCK_STOCKS_ABOVE_200);
+      setEquityAiResults(MOCK_EQUITY_AI_STOCKS);
     }, 1500);
   };
 
@@ -227,8 +320,9 @@ export function StockScreener() {
   const activeTab = tabs.find(tab => tab.id === activeTabId);
   const isBelow200Tab = activeTab?.type === "below200";
   const isAbove200Tab = activeTab?.type === "above200";
+  const isEquityAiTab = activeTab?.type === "equityai";
   
-  const currentResults = isBelow200Tab ? belowResults : aboveResults;
+  const currentResults = isBelow200Tab ? belowResults : isAbove200Tab ? aboveResults : equityAiResults;
   const currentPatterns = isBelow200Tab ? BULLISH_PATTERNS : BEARISH_PATTERNS;
   
   const filteredResults = currentResults.filter(stock =>
@@ -260,7 +354,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && (
+                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -309,47 +403,149 @@ export function StockScreener() {
               </p>
             </div>
 
-            <div>
-              <h3 className="mb-3 text-sm font-semibold">
-                {isBelow200Tab ? "Bullish Patterns" : "Bearish Patterns"}
-              </h3>
-              <div className="space-y-2">
-                {currentPatterns.map((pattern) => (
-                  <div key={pattern} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={pattern}
-                      checked={selectedPatterns.includes(pattern)}
-                      onCheckedChange={() => togglePattern(pattern)}
-                      data-testid={`checkbox-pattern-${pattern.toLowerCase().replace(/\s+/g, '-')}`}
-                    />
-                    <Label
-                      htmlFor={pattern}
-                      className="text-sm font-normal leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    >
-                      {pattern}
-                    </Label>
+            {isEquityAiTab ? (
+              <>
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Promoter Holding</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {promoterHolding[0]}%</span>
                   </div>
-                ))}
-              </div>
-            </div>
+                  <Slider value={promoterHolding} onValueChange={setPromoterHolding} max={75} min={40} step={5} />
+                </div>
 
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold">EMA Threshold</h3>
-                <span className="font-mono text-sm font-medium">{emaThreshold[0]}%</span>
-              </div>
-              <Slider
-                value={emaThreshold}
-                onValueChange={setEmaThreshold}
-                max={20}
-                min={1}
-                step={1}
-                data-testid="slider-ema-threshold"
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
-                Max % {isBelow200Tab ? "below" : "above"} 200 EMA
-              </p>
-            </div>
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Earnings Yield</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {earningsYield[0]}%</span>
+                  </div>
+                  <Slider value={earningsYield} onValueChange={setEarningsYield} max={15} min={5} step={0.5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Pledged %</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {pledgedPercent[0]}%</span>
+                  </div>
+                  <Slider value={pledgedPercent} onValueChange={setPledgedPercent} max={10} min={0} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">P/FCF</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {priceToFCF[0]}</span>
+                  </div>
+                  <Slider value={priceToFCF} onValueChange={setPriceToFCF} max={25} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">EV/EBITDA</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {evToEbitda[0]}</span>
+                  </div>
+                  <Slider value={evToEbitda} onValueChange={setEvToEbitda} max={20} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">PEG Ratio</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {pegRatio[0]}</span>
+                  </div>
+                  <Slider value={pegRatio} onValueChange={setPegRatio} max={2} min={0.5} step={0.05} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Sales Growth</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {salesGrowth[0]}%</span>
+                  </div>
+                  <Slider value={salesGrowth} onValueChange={setSalesGrowth} max={30} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Profit Growth</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {profitGrowth[0]}%</span>
+                  </div>
+                  <Slider value={profitGrowth} onValueChange={setProfitGrowth} max={40} min={10} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Interest Coverage</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {interestCoverage[0]}</span>
+                  </div>
+                  <Slider value={interestCoverage} onValueChange={setInterestCoverage} max={10} min={1} step={0.5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Current Ratio</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {currentRatio[0]}</span>
+                  </div>
+                  <Slider value={currentRatio} onValueChange={setCurrentRatio} max={3} min={1} step={0.1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">3M Return</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {return3M[0]}%</span>
+                  </div>
+                  <Slider value={return3M} onValueChange={setReturn3M} max={20} min={-10} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">6M Return</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {return6M[0]}%</span>
+                  </div>
+                  <Slider value={return6M} onValueChange={setReturn6M} max={30} min={0} step={1} />
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h3 className="mb-3 text-sm font-semibold">
+                    {isBelow200Tab ? "Bullish Patterns" : "Bearish Patterns"}
+                  </h3>
+                  <div className="space-y-2">
+                    {currentPatterns.map((pattern) => (
+                      <div key={pattern} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={pattern}
+                          checked={selectedPatterns.includes(pattern)}
+                          onCheckedChange={() => togglePattern(pattern)}
+                          data-testid={`checkbox-pattern-${pattern.toLowerCase().replace(/\s+/g, '-')}`}
+                        />
+                        <Label
+                          htmlFor={pattern}
+                          className="text-sm font-normal leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                          {pattern}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold">EMA Threshold</h3>
+                    <span className="font-mono text-sm font-medium">{emaThreshold[0]}%</span>
+                  </div>
+                  <Slider
+                    value={emaThreshold}
+                    onValueChange={setEmaThreshold}
+                    max={20}
+                    min={1}
+                    step={1}
+                    data-testid="slider-ema-threshold"
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Max % {isBelow200Tab ? "below" : "above"} 200 EMA
+                  </p>
+                </div>
+              </>
+            )}
 
             <Button
               className="w-full"
@@ -396,7 +592,7 @@ export function StockScreener() {
                     {currentResults.length}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {isBelow200Tab ? "Below EMA with bullish pattern" : "Above EMA with bearish pattern"}
+                    {isEquityAiTab ? "Quality stocks with fundamentals" : isBelow200Tab ? "Below EMA with bullish pattern" : "Above EMA with bearish pattern"}
                   </p>
                 </CardContent>
               </Card>
@@ -439,26 +635,67 @@ export function StockScreener() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="font-semibold">Symbol</TableHead>
-                        <TableHead className="font-semibold text-right">Current Price</TableHead>
-                        <TableHead className="font-semibold text-right">200 EMA</TableHead>
-                        <TableHead className="font-semibold text-right">
-                          % {isBelow200Tab ? "Below" : "Above"}
-                        </TableHead>
-                        <TableHead className="font-semibold">Pattern</TableHead>
-                        <TableHead className="font-semibold text-right">Volume</TableHead>
-                        <TableHead className="font-semibold text-right">Change</TableHead>
+                        {isEquityAiTab ? (
+                          <>
+                            <TableHead className="font-semibold">Symbol</TableHead>
+                            <TableHead className="font-semibold text-right">Price</TableHead>
+                            <TableHead className="font-semibold text-right">P/FCF</TableHead>
+                            <TableHead className="font-semibold text-right">PEG</TableHead>
+                            <TableHead className="font-semibold text-right">Profit↑</TableHead>
+                            <TableHead className="font-semibold text-right">6M Ret</TableHead>
+                          </>
+                        ) : (
+                          <>
+                            <TableHead className="font-semibold">Symbol</TableHead>
+                            <TableHead className="font-semibold text-right">Current Price</TableHead>
+                            <TableHead className="font-semibold text-right">200 EMA</TableHead>
+                            <TableHead className="font-semibold text-right">
+                              % {isBelow200Tab ? "Below" : "Above"}
+                            </TableHead>
+                            <TableHead className="font-semibold">Pattern</TableHead>
+                            <TableHead className="font-semibold text-right">Volume</TableHead>
+                            <TableHead className="font-semibold text-right">Change</TableHead>
+                          </>
+                        )}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {filteredResults.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                          <TableCell colSpan={isEquityAiTab ? 6 : 7} className="text-center py-8 text-muted-foreground">
                             No matching stocks found. Try adjusting your filters.
                           </TableCell>
                         </TableRow>
+                      ) : isEquityAiTab ? (
+                        filteredResults.map((stock: any) => (
+                          <TableRow
+                            key={stock.symbol}
+                            className="cursor-pointer hover-elevate"
+                            onClick={() => setSelectedStock(stock)}
+                            data-testid={`row-stock-${stock.symbol}`}
+                          >
+                            <TableCell className="font-mono font-semibold">
+                              {stock.symbol}
+                            </TableCell>
+                            <TableCell className="text-right font-mono font-medium">
+                              ₹{stock.currentPrice.toFixed(2)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono">
+                              {stock.priceToFCF.toFixed(1)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono">
+                              {stock.pegRatio.toFixed(2)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-chart-2">
+                              {stock.profitGrowth.toFixed(1)}%
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-chart-2">
+                              {stock.return6M.toFixed(1)}%
+                            </TableCell>
+                          </TableRow>
+                        ))
                       ) : (
-                        filteredResults.map((stock) => (
+                        filteredResults.map((stock: any) => (
                           <TableRow
                             key={stock.symbol}
                             className="cursor-pointer hover-elevate"
