@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Search, TrendingUp, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,10 +46,19 @@ interface StockApiResponse {
   };
 }
 
+interface SearchSuggestion {
+  symbol: string;
+  company_name: string;
+}
+
 export function HomeTab() {
   const [searchSymbol, setSearchSymbol] = useState("");
   const [activeSymbol, setActiveSymbol] = useState("");
   const [selectedTimeRange, setSelectedTimeRange] = useState<TimeRange>("1D");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: stockApiData, isLoading, error, refetch } = useQuery<StockApiResponse>({
     queryKey: ["/api/stocks", activeSymbol],
@@ -64,6 +73,40 @@ export function HomeTab() {
     },
   });
 
+  const { data: suggestionsData } = useQuery<SearchSuggestion[]>({
+    queryKey: ["/api/stocks/search", debouncedSearch],
+    enabled: debouncedSearch.length >= 2,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const response = await fetch(`/api/stocks/search?q=${encodeURIComponent(debouncedSearch)}`);
+      if (!response.ok) {
+        return [];
+      }
+      const data = await response.json();
+      return data.results || [];
+    },
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchSymbol);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchSymbol]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const handleSearch = () => {
     const symbol = searchSymbol.toUpperCase().trim();
     if (symbol) {
@@ -72,7 +115,15 @@ export function HomeTab() {
       } else {
         refetch();
       }
+      setShowSuggestions(false);
     }
+  };
+
+  const handleSelectSuggestion = (suggestion: SearchSuggestion) => {
+    setSearchSymbol(suggestion.symbol);
+    setActiveSymbol(suggestion.symbol);
+    setShowSuggestions(false);
+    setSelectedSuggestionIndex(-1);
   };
 
   const handleRefresh = () => {
@@ -89,10 +140,45 @@ export function HomeTab() {
     ema200: (Number(stockApiData.data.last_price) || 0) * 1.05,
   } : null;
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleSearch();
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const suggestions = suggestionsData || [];
+    
+    if (e.key === "Escape") {
+      setShowSuggestions(false);
+      setSelectedSuggestionIndex(-1);
+      return;
     }
+
+    if (!showSuggestions || suggestions.length === 0) {
+      if (e.key === "Enter") {
+        handleSearch();
+      }
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedSuggestionIndex((prev) => 
+        prev < suggestions.length - 1 ? prev + 1 : prev
+      );
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedSuggestionIndex((prev) => prev > 0 ? prev - 1 : -1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < suggestions.length) {
+        handleSelectSuggestion(suggestions[selectedSuggestionIndex]);
+      } else {
+        handleSearch();
+      }
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchSymbol(value);
+    setShowSuggestions(value.length >= 2);
+    setSelectedSuggestionIndex(-1);
   };
 
   const getClosestEMA = () => {
@@ -126,16 +212,42 @@ export function HomeTab() {
         </div>
 
         <div className="flex gap-2 mb-8">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <div ref={searchContainerRef} className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground z-10" />
             <Input
               placeholder="Enter stock symbol (e.g., RELIANCE, TCS, INFY)"
               value={searchSymbol}
-              onChange={(e) => setSearchSymbol(e.target.value)}
-              onKeyPress={handleKeyPress}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
               className="pl-10 h-12 text-base"
               data-testid="input-stock-search"
+              autoComplete="off"
             />
+            
+            {showSuggestions && suggestionsData && suggestionsData.length > 0 && (
+              <Card className="absolute top-full left-0 right-0 mt-1 z-50 max-h-80 overflow-y-auto shadow-lg">
+                <div className="divide-y">
+                  {suggestionsData.map((suggestion, index) => (
+                    <div
+                      key={suggestion.symbol}
+                      onClick={() => handleSelectSuggestion(suggestion)}
+                      className={`p-3 cursor-pointer hover-elevate active-elevate-2 ${
+                        index === selectedSuggestionIndex ? 'bg-accent' : ''
+                      }`}
+                      data-testid={`suggestion-${suggestion.symbol}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="font-mono font-semibold text-sm">{suggestion.symbol}</div>
+                          <div className="text-sm text-muted-foreground truncate">{suggestion.company_name}</div>
+                        </div>
+                        <Badge variant="outline" className="shrink-0">NSE</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
           </div>
           <Button 
             onClick={handleSearch} 
