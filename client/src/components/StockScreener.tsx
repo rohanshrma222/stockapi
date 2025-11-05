@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ThemeToggle } from "./ThemeToggle";
+import { HomeTab } from "./HomeTab";
 
 //todo: remove mock functionality
 const MOCK_STOCKS = [
@@ -95,11 +96,15 @@ const PATTERNS = [
 type Tab = {
   id: number;
   name: string;
+  type: "home" | "screener";
 };
 
 export function StockScreener() {
-  const [tabs, setTabs] = useState<Tab[]>([{ id: 1, name: "B200 EMA" }]);
-  const [activeTabId, setActiveTabId] = useState(1);
+  const [tabs, setTabs] = useState<Tab[]>([
+    { id: 0, name: "Home", type: "home" },
+    { id: 1, name: "B200 EMA", type: "screener" }
+  ]);
+  const [activeTabId, setActiveTabId] = useState(0);
   const [nextTabId, setNextTabId] = useState(2);
   
   const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
@@ -112,7 +117,7 @@ export function StockScreener() {
   const [showSettings, setShowSettings] = useState(false);
 
   const addTab = () => {
-    const newTab = { id: nextTabId, name: `B200 EMA ${nextTabId}` };
+    const newTab = { id: nextTabId, name: `B200 EMA ${nextTabId}`, type: "screener" as const };
     setTabs([...tabs, newTab]);
     setActiveTabId(nextTabId);
     setNextTabId(nextTabId + 1);
@@ -121,7 +126,10 @@ export function StockScreener() {
 
   const closeTab = (tabId: number, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (tabs.length === 1) return;
+    
+    // Don't allow closing if only one tab or if it's the Home tab
+    const tab = tabs.find(t => t.id === tabId);
+    if (tabs.length <= 1 || tab?.type === "home") return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
     setTabs(newTabs);
@@ -153,6 +161,8 @@ export function StockScreener() {
     stock.symbol.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const activeTab = tabs.find(tab => tab.id === activeTabId);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -178,7 +188,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && (
+                {tabs.length > 1 && tab.type !== "home" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -217,6 +227,9 @@ export function StockScreener() {
         </div>
       </header>
 
+      {activeTab?.type === "home" ? (
+        <HomeTab />
+      ) : (
       <div className="flex">
         <aside className="sticky top-14 h-[calc(100vh-3.5rem)] w-64 border-r bg-card p-4 overflow-y-auto">
           <div className="space-y-6">
@@ -427,7 +440,10 @@ export function StockScreener() {
           </div>
         </main>
       </div>
+      )}
 
+      {activeTab?.type === "screener" && (
+        <>
       <Dialog open={!!selectedStock} onOpenChange={(open) => !open && setSelectedStock(null)}>
         <DialogContent className="max-w-2xl" data-testid="dialog-stock-detail">
           <DialogHeader>
@@ -536,6 +552,8 @@ export function StockScreener() {
           </div>
         </DialogContent>
       </Dialog>
+        </>
+      )}
     </div>
   );
 }
