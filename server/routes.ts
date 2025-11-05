@@ -72,22 +72,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const responseFormat = req.query.res || "num";
-      const url = `${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(symbols)}&res=${responseFormat}`;
       
-      const response = await fetchWithTimeout(url);
+      // Split symbols into chunks of 10 to avoid timeout
+      const symbolArray = symbols.split(',').map(s => s.trim()).filter(s => s);
+      const CHUNK_SIZE = 10;
+      const chunks: string[][] = [];
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        return res.status(response.status).json({ 
-          error: "Upstream API error", 
-          status: response.status,
-          details: errorText,
-          url
-        });
+      for (let i = 0; i < symbolArray.length; i += CHUNK_SIZE) {
+        chunks.push(symbolArray.slice(i, i + CHUNK_SIZE));
       }
       
-      const data = await response.json();
-      res.json(data);
+      console.log(`Fetching ${symbolArray.length} stocks in ${chunks.length} batches of ${CHUNK_SIZE}`);
+      
+      // Fetch all chunks in parallel
+      const chunkPromises = chunks.map(async (chunk) => {
+        const chunkSymbols = chunk.join(',');
+        const url = `${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(chunkSymbols)}&res=${responseFormat}`;
+        
+        try {
+          const response = await fetchWithTimeout(url);
+          if (!response.ok) {
+            console.error(`Chunk fetch failed for ${chunk.join(',')}: ${response.status}`);
+            return null;
+          }
+          return await response.json();
+        } catch (error) {
+          console.error(`Chunk fetch error for ${chunk.join(',')}:`, error);
+          return null;
+        }
+      });
+      
+      const results = await Promise.all(chunkPromises);
+      
+      // Combine all successful results
+      const allStocks: any[] = [];
+      results.forEach(result => {
+        if (result && result.stocks && Array.isArray(result.stocks)) {
+          allStocks.push(...result.stocks);
+        }
+      });
+      
+      // Return combined response
+      res.json({
+        count: allStocks.length,
+        response_format: responseFormat === "num" ? "numeric_only" : "full",
+        status: "success",
+        stocks: allStocks,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19)
+      });
+      
     } catch (error) {
       console.error("Batch stock fetch error:", error);
       if (error instanceof Error && error.name === 'AbortError') {

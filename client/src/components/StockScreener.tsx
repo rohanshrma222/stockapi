@@ -303,7 +303,18 @@ export function StockScreener() {
   const [activeTabId, setActiveTabId] = useState(0);
   const [nextTabId, setNextTabId] = useState(5);
   
-  const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
+  const [watchlist, setWatchlist] = useState(
+    "RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS, " +
+    "SBIN, AXISBANK, KOTAKBANK, BAJFINANCE, BAJAJFINSV, " +
+    "TECHM, HCLTECH, " +
+    "MARUTI, M&M, BAJAJ-AUTO, HEROMOTOCO, EICHERMOT, " +
+    "SUNPHARMA, DRREDDY, CIPLA, DIVISLAB, " +
+    "ONGC, BPCL, IOC, NTPC, POWERGRID, " +
+    "HINDUNILVR, ITC, NESTLEIND, BRITANNIA, " +
+    "ULTRACEMCO, ADANIPORTS, GRASIM, " +
+    "TATASTEEL, HINDALCO, JSWSTEEL, COALINDIA, " +
+    "BHARTIARTL, ASIANPAINT, TITAN"
+  );
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>(BULLISH_PATTERNS);
   const [emaThreshold, setEmaThreshold] = useState([10]);
   const [isScanning, setIsScanning] = useState(false);

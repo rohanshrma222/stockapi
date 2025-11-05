@@ -49,10 +49,11 @@ Preferred communication style: Simple, everyday language.
 - RESTful endpoints under `/api` prefix
 - Proxy pattern to external stock market API (`https://nse-api-khaki.vercel.app`)
 - Timeout protection on external API calls (10-second default)
-- Error handling with appropriate HTTP status codes
+- **Intelligent batching**: Large symbol lists split into chunks of 10 stocks, fetched in parallel to avoid timeouts
+- Error handling with appropriate HTTP status codes and graceful degradation for partial failures
 
 **Code Organization**
-- `server/routes.ts`: API route definitions and external API integration
+- `server/routes.ts`: API route definitions, external API integration, and batch request orchestration
 - `server/storage.ts`: In-memory data storage abstraction with interface-based design
 - `server/vite.ts`: Vite development server integration for HMR
 
