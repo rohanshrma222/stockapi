@@ -40,7 +40,8 @@ export function AllStocksTab() {
   const fetchAllStocks = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/stocks/batch?symbols=${WATCHLIST_SYMBOLS.join(',')}&res=num`);
+      const symbolsParam = encodeURIComponent(WATCHLIST_SYMBOLS.join(','));
+      const response = await fetch(`/api/stocks/batch?symbols=${symbolsParam}&res=num`);
       
       if (!response.ok) {
         throw new Error(`API returned ${response.status}`);
