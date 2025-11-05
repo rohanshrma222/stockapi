@@ -26,6 +26,7 @@ import {
 import { ThemeToggle } from "./ThemeToggle";
 import { HomeTab } from "./HomeTab";
 import { Nifty50Tab } from "./Nifty50Tab";
+import { SensexTab } from "./SensexTab";
 import { AllStocksTab } from "./AllStocksTab";
 import { AutoStocksTab } from "./AutoStocksTab";
 import { useToast } from "@/hooks/use-toast";
@@ -292,22 +293,23 @@ const BEARISH_PATTERNS = [
 type Tab = {
   id: number;
   name: string;
-  type: "home" | "nifty50" | "below200" | "above200" | "equityai" | "aiswing" | "allstocks" | "autostocks";
+  type: "home" | "nifty50" | "sensex" | "below200" | "above200" | "equityai" | "aiswing" | "allstocks" | "autostocks";
 };
 
 export function StockScreener() {
   const [tabs, setTabs] = useState<Tab[]>([
     { id: 0, name: "Home", type: "home" },
     { id: 1, name: "NIFTY 50", type: "nifty50" },
-    { id: 2, name: "B200 EMA", type: "below200" },
-    { id: 3, name: "A200 EMA", type: "above200" },
-    { id: 4, name: "EQUITY AI", type: "equityai" },
-    { id: 5, name: "AISwing", type: "aiswing" },
-    { id: 6, name: "All Stocks", type: "allstocks" },
-    { id: 7, name: "Auto Stocks", type: "autostocks" }
+    { id: 2, name: "SENSEX", type: "sensex" },
+    { id: 3, name: "B200 EMA", type: "below200" },
+    { id: 4, name: "A200 EMA", type: "above200" },
+    { id: 5, name: "EQUITY AI", type: "equityai" },
+    { id: 6, name: "AISwing", type: "aiswing" },
+    { id: 7, name: "All Stocks", type: "allstocks" },
+    { id: 8, name: "Auto Stocks", type: "autostocks" }
   ]);
   const [activeTabId, setActiveTabId] = useState(0);
-  const [nextTabId, setNextTabId] = useState(8);
+  const [nextTabId, setNextTabId] = useState(9);
   
   const [watchlist, setWatchlist] = useState(
     "RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS, " +
@@ -379,7 +381,7 @@ export function StockScreener() {
     
     // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks, Auto Stocks)
     const tab = tabs.find(t => t.id === tabId);
-    const isPermanentTab = tab && (tab.type === "home" || tab.type === "nifty50" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai" || tab.type === "aiswing" || tab.type === "allstocks" || tab.type === "autostocks");
+    const isPermanentTab = tab && (tab.type === "home" || tab.type === "nifty50" || tab.type === "sensex" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai" || tab.type === "aiswing" || tab.type === "allstocks" || tab.type === "autostocks");
     if (tabs.length <= 1 || isPermanentTab) return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
@@ -521,7 +523,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && tab.type !== "home" && tab.type !== "nifty50" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && tab.type !== "aiswing" && tab.type !== "allstocks" && tab.type !== "autostocks" && (
+                {tabs.length > 1 && tab.type !== "home" && tab.type !== "nifty50" && tab.type !== "sensex" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && tab.type !== "aiswing" && tab.type !== "allstocks" && tab.type !== "autostocks" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -554,6 +556,8 @@ export function StockScreener() {
         <HomeTab />
       ) : activeTab?.type === "nifty50" ? (
         <Nifty50Tab />
+      ) : activeTab?.type === "sensex" ? (
+        <SensexTab />
       ) : activeTab?.type === "allstocks" ? (
         <AllStocksTab />
       ) : activeTab?.type === "autostocks" ? (
