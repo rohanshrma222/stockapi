@@ -192,9 +192,10 @@ export function StockScreener() {
   const closeTab = (tabId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     
-    // Don't allow closing if only one tab or if it's the Home tab
+    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA)
     const tab = tabs.find(t => t.id === tabId);
-    if (tabs.length <= 1 || tab?.type === "home") return;
+    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200");
+    if (tabs.length <= 1 || isPermanentTab) return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
     setTabs(newTabs);
@@ -259,7 +260,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && tab.type !== "home" && (
+                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && (
                   <Button
                     variant="ghost"
                     size="icon"
