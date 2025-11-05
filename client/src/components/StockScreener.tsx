@@ -825,7 +825,9 @@ export function StockScreener() {
                   <Search className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold font-mono" data-testid="text-total-scanned">8</div>
+                  <div className="text-2xl font-bold font-mono" data-testid="text-total-scanned">
+                    {watchlist.split(',').filter(s => s.trim()).length}
+                  </div>
                   <p className="text-xs text-muted-foreground">NSE/BSE stocks in watchlist</p>
                 </CardContent>
               </Card>
@@ -862,6 +864,16 @@ export function StockScreener() {
                 <div className="flex items-center justify-between gap-4">
                   <CardTitle>Filtered Results</CardTitle>
                   <div className="flex items-center gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleScan}
+                      disabled={isScanning}
+                      data-testid="button-refresh-prices"
+                    >
+                      <RefreshCw className={`h-4 w-4 mr-2 ${isScanning ? 'animate-spin' : ''}`} />
+                      Refresh Prices
+                    </Button>
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                       <Input

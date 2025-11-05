@@ -22,6 +22,11 @@ async function fetchWithTimeout(url: string, timeout = API_TIMEOUT) {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Stock Market API Routes
   
+  //Simple test route
+  app.get("/api/test", (req, res) => {
+    res.json({ message: "Routes are working!" });
+  });
+  
   // Search for stocks by company name
   app.get("/api/stocks/search", async (req, res) => {
     try {
@@ -50,7 +55,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get single stock details
+  // Debug endpoint to test URL construction (must be before :symbol route)
+  app.get("/api/stocks/batch-debug", (req, res) => {
+    const symbols = req.query.symbols as string;
+    const responseFormat = req.query.res || "num";
+    const url = `${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(symbols)}&res=${responseFormat}`;
+    res.json({ url, symbols, base: STOCK_API_BASE });
+  });
+
+  // Get multiple stocks at once (must be before :symbol route)
+  app.get("/api/stocks/batch", async (req, res) => {
+    try {
+      const symbols = req.query.symbols as string;
+      if (!symbols) {
+        return res.status(400).json({ error: "Query parameter 'symbols' is required" });
+      }
+
+      const responseFormat = req.query.res || "num";
+      const url = `${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(symbols)}&res=${responseFormat}`;
+      
+      const response = await fetchWithTimeout(url);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        return res.status(response.status).json({ 
+          error: "Upstream API error", 
+          status: response.status,
+          details: errorText,
+          url
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Batch stock fetch error:", error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        return res.status(504).json({ error: "Request timeout" });
+      }
+      res.status(500).json({ error: "Failed to fetch stocks data" });
+    }
+  });
+
+  // Get single stock details (must be AFTER batch routes to avoid conflicts)
   app.get("/api/stocks/:symbol", async (req, res) => {
     try {
       const { symbol } = req.params;
@@ -73,35 +120,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(504).json({ error: "Request timeout" });
       }
       res.status(500).json({ error: "Failed to fetch stock data" });
-    }
-  });
-
-  // Get multiple stocks at once
-  app.get("/api/stocks/batch", async (req, res) => {
-    try {
-      const symbols = req.query.symbols as string;
-      if (!symbols) {
-        return res.status(400).json({ error: "Query parameter 'symbols' is required" });
-      }
-
-      const responseFormat = req.query.res || "num";
-      const response = await fetchWithTimeout(`${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(symbols)}&res=${responseFormat}`);
-      
-      if (!response.ok) {
-        return res.status(response.status).json({ 
-          error: "Upstream API error", 
-          status: response.status 
-        });
-      }
-      
-      const data = await response.json();
-      res.json(data);
-    } catch (error) {
-      console.error("Batch stock fetch error:", error);
-      if (error instanceof Error && error.name === 'AbortError') {
-        return res.status(504).json({ error: "Request timeout" });
-      }
-      res.status(500).json({ error: "Failed to fetch stocks data" });
     }
   });
 
