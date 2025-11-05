@@ -74,7 +74,16 @@ export function AutoStocksTab() {
       const data = await response.json();
       
       if (data.stocks && Array.isArray(data.stocks)) {
-        const sortedStocks = data.stocks.sort((a: StockData, b: StockData) => 
+        const normalizedStocks = data.stocks.map((stock: any) => ({
+          ...stock,
+          last_price: Number(stock.last_price) || 0,
+          change: Number(stock.change) || 0,
+          percent_change: Number(stock.percent_change) || 0,
+          volume: Number(stock.volume) || 0,
+          market_cap: Number(stock.market_cap) || 0,
+          pe_ratio: stock.pe_ratio === "N/A" ? "N/A" : Number(stock.pe_ratio) || 0
+        }));
+        const sortedStocks = normalizedStocks.sort((a: StockData, b: StockData) => 
           a.symbol.localeCompare(b.symbol)
         );
         setStocks(sortedStocks);
