@@ -32,9 +32,12 @@ const MOCK_STOCK_DATA: Record<string, { name: string; currentPrice: number; ema2
   ICICIBANK: { name: "ICICI Bank Limited", currentPrice: 1098.25, ema20: 1095.40, ema100: 1125.80, ema200: 1145.60 },
 };
 
+type TimeRange = "1D" | "1W" | "1M" | "3M" | "5M" | "1Y" | "5Y" | "YTD";
+
 export function HomeTab() {
   const [searchSymbol, setSearchSymbol] = useState("");
   const [stockData, setStockData] = useState<typeof MOCK_STOCK_DATA[string] | null>(null);
+  const [selectedTimeRange, setSelectedTimeRange] = useState<TimeRange>("1D");
 
   const handleSearch = () => {
     const symbol = searchSymbol.toUpperCase().trim();
@@ -124,6 +127,19 @@ export function HomeTab() {
                 </div>
               </CardHeader>
               <CardContent>
+                <div className="flex gap-2 mb-4 flex-wrap">
+                  {(["1D", "1W", "1M", "3M", "5M", "1Y", "5Y", "YTD"] as TimeRange[]).map((range) => (
+                    <Button
+                      key={range}
+                      variant={selectedTimeRange === range ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedTimeRange(range)}
+                      data-testid={`button-timerange-${range}`}
+                    >
+                      {range}
+                    </Button>
+                  ))}
+                </div>
                 <div className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={MOCK_CHART_DATA}>
@@ -157,7 +173,7 @@ export function HomeTab() {
                   </ResponsiveContainer>
                 </div>
                 <p className="text-center text-sm text-muted-foreground mt-4">
-                  1-Day Intraday Chart (NSE)
+                  {selectedTimeRange} Chart (NSE)
                 </p>
               </CardContent>
             </Card>
@@ -206,16 +222,6 @@ export function HomeTab() {
                       Diff: ₹{Math.abs(stockData.currentPrice - stockData.ema200).toFixed(2)}
                     </p>
                   </div>
-                </div>
-
-                <div className="mt-6 p-4 bg-muted/30 rounded-lg">
-                  <p className="text-sm font-medium mb-2">Analysis</p>
-                  <p className="text-sm text-muted-foreground">
-                    The current price (₹{stockData.currentPrice.toFixed(2)}) is closest to the{" "}
-                    <span className="font-semibold text-foreground">{closestEMA?.name}</span> at{" "}
-                    ₹{closestEMA?.value.toFixed(2)}, with a difference of{" "}
-                    ₹{closestEMA?.diff.toFixed(2)}.
-                  </p>
                 </div>
               </CardContent>
             </Card>
