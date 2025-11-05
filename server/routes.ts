@@ -2,12 +2,108 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+const STOCK_API_BASE = "https://nse-api-khaki.vercel.app";
+const API_TIMEOUT = 10000;
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+async function fetchWithTimeout(url: string, timeout = API_TIMEOUT) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+  
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeoutId);
+    return response;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Stock Market API Routes
+  
+  // Search for stocks by company name
+  app.get("/api/stocks/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ error: "Query parameter 'q' is required" });
+      }
+
+      const response = await fetchWithTimeout(`${STOCK_API_BASE}/search?q=${encodeURIComponent(query)}`);
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          error: "Upstream API error", 
+          status: response.status 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Stock search error:", error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        return res.status(504).json({ error: "Request timeout" });
+      }
+      res.status(500).json({ error: "Failed to search stocks" });
+    }
+  });
+
+  // Get single stock details
+  app.get("/api/stocks/:symbol", async (req, res) => {
+    try {
+      const { symbol } = req.params;
+      const responseFormat = req.query.res || "num";
+      
+      const response = await fetchWithTimeout(`${STOCK_API_BASE}/stock?symbol=${symbol}&res=${responseFormat}`);
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          error: "Upstream API error", 
+          status: response.status 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Stock fetch error:", error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        return res.status(504).json({ error: "Request timeout" });
+      }
+      res.status(500).json({ error: "Failed to fetch stock data" });
+    }
+  });
+
+  // Get multiple stocks at once
+  app.get("/api/stocks/batch", async (req, res) => {
+    try {
+      const symbols = req.query.symbols as string;
+      if (!symbols) {
+        return res.status(400).json({ error: "Query parameter 'symbols' is required" });
+      }
+
+      const responseFormat = req.query.res || "num";
+      const response = await fetchWithTimeout(`${STOCK_API_BASE}/stock/list?symbols=${encodeURIComponent(symbols)}&res=${responseFormat}`);
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          error: "Upstream API error", 
+          status: response.status 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Batch stock fetch error:", error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        return res.status(504).json({ error: "Request timeout" });
+      }
+      res.status(500).json({ error: "Failed to fetch stocks data" });
+    }
+  });
 
   const httpServer = createServer(app);
 

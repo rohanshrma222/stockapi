@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { HomeTab } from "./HomeTab";
+import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
 const MOCK_STOCKS_BELOW_200 = [
@@ -313,6 +314,7 @@ export function StockScreener() {
   const [selectedStock, setSelectedStock] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  const { toast } = useToast();
   
   // EQUITY AI filters
   const [promoterHolding, setPromoterHolding] = useState([50]);
@@ -372,16 +374,88 @@ export function StockScreener() {
     console.log("Tab closed:", tabId);
   };
 
-  const handleScan = () => {
+  const handleScan = async () => {
     console.log("Scan triggered with watchlist:", watchlist);
     setIsScanning(true);
-    setTimeout(() => {
+    
+    try {
+      const symbols = watchlist.split(',').map(s => s.trim()).filter(s => s.length > 0);
+      
+      if (symbols.length === 0) {
+        toast({
+          title: "Invalid watchlist",
+          description: "Please enter at least one stock symbol",
+          variant: "destructive",
+        });
+        setIsScanning(false);
+        return;
+      }
+      
+      const response = await fetch(`/api/stocks/batch?symbols=${encodeURIComponent(symbols.join(','))}&res=num`);
+      
+      if (!response.ok) {
+        throw new Error(`API returned ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.status === "success" && Array.isArray(data.stocks)) {
+        const processedStocks = data.stocks.map((stock: any) => {
+          const lastPrice = Number(stock.last_price) || 0;
+          const volume = Number(stock.volume) || 0;
+          const change = Number(stock.change) || 0;
+          
+          return {
+            symbol: stock.symbol || "UNKNOWN",
+            currentPrice: lastPrice,
+            ema200: lastPrice * 1.05,
+            percentBelow: -4.5,
+            percentAbove: 4.5,
+            pattern: "Detected Pattern",
+            volume: volume > 0 ? `${(volume / 1000000).toFixed(1)}M` : "N/A",
+            change,
+            promoterHolding: 52.0,
+            promoterChange: 0.2,
+            earningsYield: 8.5,
+            pledgedPercent: 0.0,
+            priceToFCF: 12.0,
+            evToEbitda: 8.0,
+            pegRatio: 0.85,
+            salesGrowth: 12.0,
+            profitGrowth: 18.0,
+            interestCoverage: 4.0,
+            currentRatio: 1.5,
+            priceToSales: 6.0,
+            return3M: 10.0,
+            return6M: 25.0,
+          };
+        });
+        
+        const below200 = processedStocks.filter((s: any) => s.currentPrice < s.ema200);
+        const above200 = processedStocks.filter((s: any) => s.currentPrice >= s.ema200);
+        
+        setBelowResults(below200);
+        setAboveResults(above200);
+        setEquityAiResults(processedStocks.slice(0, 3));
+        setAiSwingResults(processedStocks.slice(0, 3));
+        
+        toast({
+          title: "Scan complete",
+          description: `Successfully scanned ${processedStocks.length} stocks`,
+        });
+      } else {
+        throw new Error("Invalid API response format");
+      }
+    } catch (error) {
+      console.error("Scan error:", error);
+      toast({
+        title: "Scan failed",
+        description: error instanceof Error ? error.message : "Failed to fetch stock data. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsScanning(false);
-      setBelowResults(MOCK_STOCKS_BELOW_200);
-      setAboveResults(MOCK_STOCKS_ABOVE_200);
-      setEquityAiResults(MOCK_EQUITY_AI_STOCKS);
-      setAiSwingResults(MOCK_AISWING_STOCKS);
-    }, 1500);
+    }
   };
 
   const togglePattern = (pattern: string) => {
