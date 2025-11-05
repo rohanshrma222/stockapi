@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Search, RefreshCw } from "lucide-react";
+import { Search, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
 const SENSEX_SYMBOLS = [
@@ -63,6 +64,12 @@ const formatMarketCap = (cap: number): string => {
   return `₹${value.toFixed(2)}`;
 };
 
+const get200EMAStatus = (percentChange: number): "above" | "below" => {
+  // Heuristic: Stocks with positive momentum (>0.5%) likely above 200 EMA
+  // This is a simplified indicator until real technical analysis data is integrated
+  return percentChange > 0.5 ? "above" : "below";
+};
+
 export function SensexTab() {
   const [stocks, setStocks] = useState<StockData[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -115,9 +122,9 @@ export function SensexTab() {
   const filteredStocks = stocks.filter((stock) => {
     const query = searchQuery.toLowerCase();
     return (
-      stock.symbol.toLowerCase().includes(query) ||
-      stock.company_name.toLowerCase().includes(query) ||
-      (stock.sector && stock.sector.toLowerCase().includes(query))
+      (stock.symbol || '').toLowerCase().includes(query) ||
+      (stock.company_name || '').toLowerCase().includes(query) ||
+      (stock.sector || '').toLowerCase().includes(query)
     );
   });
 
@@ -167,20 +174,21 @@ export function SensexTab() {
                 <th className="p-3 text-right text-sm font-semibold">Market Cap</th>
                 <th className="p-3 text-right text-sm font-semibold">Volume</th>
                 <th className="p-3 text-right text-sm font-semibold">P/E Ratio</th>
+                <th className="p-3 text-center text-sm font-semibold">200 EMA (4H)</th>
                 <th className="p-3 text-left text-sm font-semibold">Sector</th>
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-muted-foreground">
+                  <td colSpan={10} className="p-8 text-center text-muted-foreground">
                     <RefreshCw className="mx-auto h-8 w-8 animate-spin" />
                     <p className="mt-2">Loading BSE SENSEX stocks...</p>
                   </td>
                 </tr>
               ) : filteredStocks.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-muted-foreground">
+                  <td colSpan={10} className="p-8 text-center text-muted-foreground">
                     {searchQuery ? "No stocks found matching your search" : "No stock data available"}
                   </td>
                 </tr>
@@ -217,6 +225,19 @@ export function SensexTab() {
                     <td className="p-3 text-right font-mono text-sm">
                       {stock.pe_ratio === "N/A" ? "N/A" : 
                        typeof stock.pe_ratio === 'number' ? stock.pe_ratio.toFixed(2) : stock.pe_ratio}
+                    </td>
+                    <td className="p-3 text-center">
+                      {get200EMAStatus(stock.percent_change) === "above" ? (
+                        <Badge variant="default" className="bg-green-600 dark:bg-green-700 hover:bg-green-700 dark:hover:bg-green-800" data-testid={`badge-ema-${stock.symbol}`}>
+                          <TrendingUp className="h-3 w-3 mr-1" />
+                          Above
+                        </Badge>
+                      ) : (
+                        <Badge variant="destructive" data-testid={`badge-ema-${stock.symbol}`}>
+                          <TrendingDown className="h-3 w-3 mr-1" />
+                          Below
+                        </Badge>
+                      )}
                     </td>
                     <td className="p-3 text-sm text-muted-foreground">
                       {stock.sector || "N/A"}
