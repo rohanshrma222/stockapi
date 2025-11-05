@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { HomeTab } from "./HomeTab";
+import { AllStocksTab } from "./AllStocksTab";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
@@ -289,7 +290,7 @@ const BEARISH_PATTERNS = [
 type Tab = {
   id: number;
   name: string;
-  type: "home" | "below200" | "above200" | "equityai" | "aiswing";
+  type: "home" | "below200" | "above200" | "equityai" | "aiswing" | "allstocks";
 };
 
 export function StockScreener() {
@@ -298,10 +299,11 @@ export function StockScreener() {
     { id: 1, name: "B200 EMA", type: "below200" },
     { id: 2, name: "A200 EMA", type: "above200" },
     { id: 3, name: "EQUITY AI", type: "equityai" },
-    { id: 4, name: "AISwing", type: "aiswing" }
+    { id: 4, name: "AISwing", type: "aiswing" },
+    { id: 5, name: "All Stocks", type: "allstocks" }
   ]);
   const [activeTabId, setActiveTabId] = useState(0);
-  const [nextTabId, setNextTabId] = useState(5);
+  const [nextTabId, setNextTabId] = useState(6);
   
   const [watchlist, setWatchlist] = useState(
     "RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS, " +
@@ -371,9 +373,9 @@ export function StockScreener() {
   const closeTab = (tabId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     
-    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing)
+    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks)
     const tab = tabs.find(t => t.id === tabId);
-    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai" || tab.type === "aiswing");
+    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai" || tab.type === "aiswing" || tab.type === "allstocks");
     if (tabs.length <= 1 || isPermanentTab) return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
@@ -515,7 +517,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && tab.type !== "aiswing" && (
+                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && tab.type !== "aiswing" && tab.type !== "allstocks" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -546,6 +548,8 @@ export function StockScreener() {
 
       {activeTab?.type === "home" ? (
         <HomeTab />
+      ) : activeTab?.type === "allstocks" ? (
+        <AllStocksTab />
       ) : (
       <div className="flex">
         <aside className="sticky top-14 h-[calc(100vh-3.5rem)] w-64 border-r bg-card p-4 overflow-y-auto">
