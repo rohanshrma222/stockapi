@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, RefreshCw, Settings, TrendingUp, TrendingDown } from "lucide-react";
+import { Search, RefreshCw, Settings, TrendingUp, TrendingDown, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -92,7 +92,16 @@ const PATTERNS = [
   "Doji",
 ];
 
+type Tab = {
+  id: number;
+  name: string;
+};
+
 export function StockScreener() {
+  const [tabs, setTabs] = useState<Tab[]>([{ id: 1, name: "B200 EMA" }]);
+  const [activeTabId, setActiveTabId] = useState(1);
+  const [nextTabId, setNextTabId] = useState(2);
+  
   const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>(PATTERNS);
   const [emaThreshold, setEmaThreshold] = useState([10]);
@@ -101,6 +110,27 @@ export function StockScreener() {
   const [selectedStock, setSelectedStock] = useState<typeof MOCK_STOCKS[0] | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+
+  const addTab = () => {
+    const newTab = { id: nextTabId, name: `B200 EMA ${nextTabId}` };
+    setTabs([...tabs, newTab]);
+    setActiveTabId(nextTabId);
+    setNextTabId(nextTabId + 1);
+    console.log("New tab added:", newTab.name);
+  };
+
+  const closeTab = (tabId: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (tabs.length === 1) return;
+    
+    const newTabs = tabs.filter(tab => tab.id !== tabId);
+    setTabs(newTabs);
+    
+    if (activeTabId === tabId) {
+      setActiveTabId(newTabs[newTabs.length - 1].id);
+    }
+    console.log("Tab closed:", tabId);
+  };
 
   const handleScan = () => {
     console.log("Scan triggered with watchlist:", watchlist);
@@ -126,13 +156,54 @@ export function StockScreener() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex h-14 items-center gap-4 px-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-6 w-6 text-primary" />
-            <h1 className="font-mono text-lg font-semibold">Indian Stock Screener</h1>
+        <div className="flex h-14 items-center px-4">
+          <div className="flex items-center gap-2 mr-4">
+            <TrendingUp className="h-5 w-5 text-primary" />
             <Badge variant="secondary" className="text-xs font-normal">NSE/BSE</Badge>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          
+          <div className="flex items-center gap-1 flex-1 overflow-x-auto">
+            {tabs.map((tab) => (
+              <div
+                key={tab.id}
+                onClick={() => setActiveTabId(tab.id)}
+                className={`
+                  group relative flex items-center gap-2 px-4 h-9 rounded-t-md cursor-pointer
+                  hover-elevate transition-colors
+                  ${activeTabId === tab.id 
+                    ? 'bg-card border border-b-0 border-card-border' 
+                    : 'bg-muted/40'
+                  }
+                `}
+                data-testid={`tab-${tab.id}`}
+              >
+                <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
+                {tabs.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity -mr-2"
+                    onClick={(e) => closeTab(tab.id, e)}
+                    data-testid={`button-close-tab-${tab.id}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                )}
+              </div>
+            ))}
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 flex-shrink-0"
+              onClick={addTab}
+              data-testid="button-add-tab"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-2 ml-4">
             <Button
               variant="ghost"
               size="icon"
