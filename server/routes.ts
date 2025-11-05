@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 const STOCK_API_BASE = "https://nse-api-khaki.vercel.app";
-const API_TIMEOUT = 10000;
+const API_TIMEOUT = 15000;
 
 async function fetchWithTimeout(url: string, timeout = API_TIMEOUT) {
   const controller = new AbortController();
@@ -73,9 +73,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const responseFormat = req.query.res || "num";
       
-      // Split symbols into chunks of 10 to avoid timeout
+      // Split symbols into chunks of 8 to avoid timeout
       const symbolArray = symbols.split(',').map(s => s.trim()).filter(s => s);
-      const CHUNK_SIZE = 10;
+      const CHUNK_SIZE = 8;
       const chunks: string[][] = [];
       
       for (let i = 0; i < symbolArray.length; i += CHUNK_SIZE) {
