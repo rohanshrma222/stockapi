@@ -209,6 +209,64 @@ const MOCK_EQUITY_AI_STOCKS = [
   },
 ];
 
+//todo: remove mock functionality
+const MOCK_AISWING_STOCKS = [
+  {
+    symbol: "TATACONSUM",
+    currentPrice: 1125.40,
+    promoterHolding: 48.5,
+    promoterChange: 0.2,
+    earningsYield: 9.5,
+    pledgedPercent: 0.0,
+    priceToFCF: 16.8,
+    evToEbitda: 10.5,
+    pegRatio: 1.05,
+    salesGrowth: 13.5,
+    profitGrowth: 19.8,
+    interestCoverage: 3.8,
+    currentRatio: 1.5,
+    priceToSales: 5.2,
+    return3M: 12.5,
+    return6M: 28.4,
+  },
+  {
+    symbol: "BERGEPAINT",
+    currentPrice: 485.60,
+    promoterHolding: 54.2,
+    promoterChange: 0.0,
+    earningsYield: 8.9,
+    pledgedPercent: 0.0,
+    priceToFCF: 18.2,
+    evToEbitda: 11.2,
+    pegRatio: 1.15,
+    salesGrowth: 11.8,
+    profitGrowth: 17.5,
+    interestCoverage: 4.5,
+    currentRatio: 1.8,
+    priceToSales: 6.8,
+    return3M: 15.2,
+    return6M: 35.8,
+  },
+  {
+    symbol: "NESTLEIND",
+    currentPrice: 2385.25,
+    promoterHolding: 62.8,
+    promoterChange: 0.0,
+    earningsYield: 8.2,
+    pledgedPercent: 0.0,
+    priceToFCF: 19.5,
+    evToEbitda: 11.8,
+    pegRatio: 1.18,
+    salesGrowth: 10.5,
+    profitGrowth: 16.2,
+    interestCoverage: 5.2,
+    currentRatio: 1.4,
+    priceToSales: 7.5,
+    return3M: 10.8,
+    return6M: 42.5,
+  },
+];
+
 const BULLISH_PATTERNS = [
   "Bullish Engulfing",
   "Hammer",
@@ -230,7 +288,7 @@ const BEARISH_PATTERNS = [
 type Tab = {
   id: number;
   name: string;
-  type: "home" | "below200" | "above200" | "equityai";
+  type: "home" | "below200" | "above200" | "equityai" | "aiswing";
 };
 
 export function StockScreener() {
@@ -238,10 +296,11 @@ export function StockScreener() {
     { id: 0, name: "Home", type: "home" },
     { id: 1, name: "B200 EMA", type: "below200" },
     { id: 2, name: "A200 EMA", type: "above200" },
-    { id: 3, name: "EQUITY AI", type: "equityai" }
+    { id: 3, name: "EQUITY AI", type: "equityai" },
+    { id: 4, name: "AISwing", type: "aiswing" }
   ]);
   const [activeTabId, setActiveTabId] = useState(0);
-  const [nextTabId, setNextTabId] = useState(4);
+  const [nextTabId, setNextTabId] = useState(5);
   
   const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>(BULLISH_PATTERNS);
@@ -250,6 +309,7 @@ export function StockScreener() {
   const [belowResults, setBelowResults] = useState(MOCK_STOCKS_BELOW_200);
   const [aboveResults, setAboveResults] = useState(MOCK_STOCKS_ABOVE_200);
   const [equityAiResults, setEquityAiResults] = useState(MOCK_EQUITY_AI_STOCKS);
+  const [aiSwingResults, setAiSwingResults] = useState(MOCK_AISWING_STOCKS);
   const [selectedStock, setSelectedStock] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSettings, setShowSettings] = useState(false);
@@ -268,6 +328,20 @@ export function StockScreener() {
   const [return3M, setReturn3M] = useState([0]);
   const [return6M, setReturn6M] = useState([10]);
 
+  // AISwing filters
+  const [aiSwingReturn3M, setAiSwingReturn3M] = useState([10]);
+  const [aiSwingReturn6M, setAiSwingReturn6M] = useState([60]);
+  const [aiSwingEarningsYield, setAiSwingEarningsYield] = useState([8]);
+  const [aiSwingPegRatio, setAiSwingPegRatio] = useState([1.2]);
+  const [aiSwingEvToEbitda, setAiSwingEvToEbitda] = useState([12]);
+  const [aiSwingSalesGrowth, setAiSwingSalesGrowth] = useState([10]);
+  const [aiSwingProfitGrowth, setAiSwingProfitGrowth] = useState([15]);
+  const [aiSwingPriceToFCF, setAiSwingPriceToFCF] = useState([20]);
+  const [aiSwingPromoterHolding, setAiSwingPromoterHolding] = useState([45]);
+  const [aiSwingPledgedPercent, setAiSwingPledgedPercent] = useState([5]);
+  const [aiSwingInterestCoverage, setAiSwingInterestCoverage] = useState([2.5]);
+  const [aiSwingCurrentRatio, setAiSwingCurrentRatio] = useState([1.2]);
+
   const addTab = (tabType: "below200" | "above200") => {
     const isBelow = tabType === "below200";
     const newTab = { 
@@ -284,9 +358,9 @@ export function StockScreener() {
   const closeTab = (tabId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     
-    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI)
+    // Don't allow closing permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing)
     const tab = tabs.find(t => t.id === tabId);
-    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai");
+    const isPermanentTab = tab && (tab.type === "home" || tab.type === "below200" || tab.type === "above200" || tab.type === "equityai" || tab.type === "aiswing");
     if (tabs.length <= 1 || isPermanentTab) return;
     
     const newTabs = tabs.filter(tab => tab.id !== tabId);
@@ -306,6 +380,7 @@ export function StockScreener() {
       setBelowResults(MOCK_STOCKS_BELOW_200);
       setAboveResults(MOCK_STOCKS_ABOVE_200);
       setEquityAiResults(MOCK_EQUITY_AI_STOCKS);
+      setAiSwingResults(MOCK_AISWING_STOCKS);
     }, 1500);
   };
 
@@ -321,8 +396,9 @@ export function StockScreener() {
   const isBelow200Tab = activeTab?.type === "below200";
   const isAbove200Tab = activeTab?.type === "above200";
   const isEquityAiTab = activeTab?.type === "equityai";
+  const isAiSwingTab = activeTab?.type === "aiswing";
   
-  const currentResults = isBelow200Tab ? belowResults : isAbove200Tab ? aboveResults : equityAiResults;
+  const currentResults = isBelow200Tab ? belowResults : isAbove200Tab ? aboveResults : isEquityAiTab ? equityAiResults : aiSwingResults;
   const currentPatterns = isBelow200Tab ? BULLISH_PATTERNS : BEARISH_PATTERNS;
   
   const filteredResults = currentResults.filter(stock =>
@@ -354,7 +430,7 @@ export function StockScreener() {
                 data-testid={`tab-${tab.id}`}
               >
                 <span className="text-sm font-medium whitespace-nowrap">{tab.name}</span>
-                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && (
+                {tabs.length > 1 && tab.type !== "home" && tab.type !== "below200" && tab.type !== "above200" && tab.type !== "equityai" && tab.type !== "aiswing" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -501,6 +577,104 @@ export function StockScreener() {
                   <Slider value={return6M} onValueChange={setReturn6M} max={30} min={0} step={1} />
                 </div>
               </>
+            ) : isAiSwingTab ? (
+              <>
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">3M Return</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingReturn3M[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingReturn3M} onValueChange={setAiSwingReturn3M} max={30} min={0} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">6M Return</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {aiSwingReturn6M[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingReturn6M} onValueChange={setAiSwingReturn6M} max={100} min={30} step={5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Earnings Yield</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingEarningsYield[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingEarningsYield} onValueChange={setAiSwingEarningsYield} max={15} min={5} step={0.5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">PEG Ratio</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {aiSwingPegRatio[0]}</span>
+                  </div>
+                  <Slider value={aiSwingPegRatio} onValueChange={setAiSwingPegRatio} max={2} min={0.5} step={0.1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">EV/EBITDA</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {aiSwingEvToEbitda[0]}</span>
+                  </div>
+                  <Slider value={aiSwingEvToEbitda} onValueChange={setAiSwingEvToEbitda} max={20} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Sales Growth</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingSalesGrowth[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingSalesGrowth} onValueChange={setAiSwingSalesGrowth} max={30} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Profit Growth</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingProfitGrowth[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingProfitGrowth} onValueChange={setAiSwingProfitGrowth} max={40} min={10} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">P/FCF</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {aiSwingPriceToFCF[0]}</span>
+                  </div>
+                  <Slider value={aiSwingPriceToFCF} onValueChange={setAiSwingPriceToFCF} max={30} min={5} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Promoter Holding</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingPromoterHolding[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingPromoterHolding} onValueChange={setAiSwingPromoterHolding} max={75} min={30} step={5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Pledged %</h3>
+                    <span className="font-mono text-xs font-medium">&lt; {aiSwingPledgedPercent[0]}%</span>
+                  </div>
+                  <Slider value={aiSwingPledgedPercent} onValueChange={setAiSwingPledgedPercent} max={10} min={0} step={1} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Interest Coverage</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingInterestCoverage[0]}</span>
+                  </div>
+                  <Slider value={aiSwingInterestCoverage} onValueChange={setAiSwingInterestCoverage} max={10} min={1} step={0.5} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold">Current Ratio</h3>
+                    <span className="font-mono text-xs font-medium">&gt; {aiSwingCurrentRatio[0]}</span>
+                  </div>
+                  <Slider value={aiSwingCurrentRatio} onValueChange={setAiSwingCurrentRatio} max={3} min={1} step={0.1} />
+                </div>
+              </>
             ) : (
               <>
                 <div>
@@ -592,7 +766,7 @@ export function StockScreener() {
                     {currentResults.length}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {isEquityAiTab ? "Quality stocks with fundamentals" : isBelow200Tab ? "Below EMA with bullish pattern" : "Above EMA with bearish pattern"}
+                    {isEquityAiTab ? "Quality stocks with fundamentals" : isAiSwingTab ? "Swing trading opportunities" : isBelow200Tab ? "Below EMA with bullish pattern" : "Above EMA with bearish pattern"}
                   </p>
                 </CardContent>
               </Card>
@@ -644,6 +818,15 @@ export function StockScreener() {
                             <TableHead className="font-semibold text-right">Profit↑</TableHead>
                             <TableHead className="font-semibold text-right">6M Ret</TableHead>
                           </>
+                        ) : isAiSwingTab ? (
+                          <>
+                            <TableHead className="font-semibold">Symbol</TableHead>
+                            <TableHead className="font-semibold text-right">Price</TableHead>
+                            <TableHead className="font-semibold text-right">3M Ret</TableHead>
+                            <TableHead className="font-semibold text-right">6M Ret</TableHead>
+                            <TableHead className="font-semibold text-right">EV/EBITDA</TableHead>
+                            <TableHead className="font-semibold text-right">PEG</TableHead>
+                          </>
                         ) : (
                           <>
                             <TableHead className="font-semibold">Symbol</TableHead>
@@ -662,7 +845,7 @@ export function StockScreener() {
                     <TableBody>
                       {filteredResults.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={isEquityAiTab ? 6 : 7} className="text-center py-8 text-muted-foreground">
+                          <TableCell colSpan={isEquityAiTab || isAiSwingTab ? 6 : 7} className="text-center py-8 text-muted-foreground">
                             No matching stocks found. Try adjusting your filters.
                           </TableCell>
                         </TableRow>
@@ -691,6 +874,34 @@ export function StockScreener() {
                             </TableCell>
                             <TableCell className="text-right font-mono text-chart-2">
                               {stock.return6M.toFixed(1)}%
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : isAiSwingTab ? (
+                        filteredResults.map((stock: any) => (
+                          <TableRow
+                            key={stock.symbol}
+                            className="cursor-pointer hover-elevate"
+                            onClick={() => setSelectedStock(stock)}
+                            data-testid={`row-stock-${stock.symbol}`}
+                          >
+                            <TableCell className="font-mono font-semibold">
+                              {stock.symbol}
+                            </TableCell>
+                            <TableCell className="text-right font-mono font-medium">
+                              ₹{stock.currentPrice.toFixed(2)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-chart-2">
+                              {stock.return3M.toFixed(1)}%
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-chart-2">
+                              {stock.return6M.toFixed(1)}%
+                            </TableCell>
+                            <TableCell className="text-right font-mono">
+                              {stock.evToEbitda.toFixed(1)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono">
+                              {stock.pegRatio.toFixed(2)}
                             </TableCell>
                           </TableRow>
                         ))
