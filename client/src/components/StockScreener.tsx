@@ -28,49 +28,58 @@ import { ThemeToggle } from "./ThemeToggle";
 //todo: remove mock functionality
 const MOCK_STOCKS = [
   {
-    symbol: "AAPL",
-    currentPrice: 178.45,
-    ema200: 185.20,
-    percentBelow: -3.64,
+    symbol: "RELIANCE",
+    currentPrice: 2456.75,
+    ema200: 2580.20,
+    percentBelow: -4.78,
     pattern: "Bullish Engulfing",
-    volume: "52.3M",
+    volume: "8.2M",
     change: 2.35,
   },
   {
-    symbol: "TSLA",
-    currentPrice: 245.80,
-    ema200: 260.15,
-    percentBelow: -5.52,
+    symbol: "TCS",
+    currentPrice: 3845.60,
+    ema200: 4015.30,
+    percentBelow: -4.23,
     pattern: "Hammer",
-    volume: "98.7M",
-    change: 4.12,
+    volume: "3.4M",
+    change: 1.87,
   },
   {
-    symbol: "NVDA",
-    currentPrice: 485.20,
-    ema200: 510.90,
-    percentBelow: -5.03,
+    symbol: "INFY",
+    currentPrice: 1678.40,
+    ema200: 1755.90,
+    percentBelow: -4.41,
     pattern: "Morning Star",
-    volume: "42.1M",
-    change: 3.87,
+    volume: "6.7M",
+    change: 3.12,
   },
   {
-    symbol: "AMD",
-    currentPrice: 142.35,
-    ema200: 148.75,
-    percentBelow: -4.30,
+    symbol: "HDFCBANK",
+    currentPrice: 1542.80,
+    ema200: 1615.45,
+    percentBelow: -4.50,
     pattern: "Bullish Harami",
-    volume: "35.8M",
-    change: 1.92,
+    volume: "12.5M",
+    change: 1.65,
   },
   {
-    symbol: "MSFT",
-    currentPrice: 395.60,
-    ema200: 408.20,
-    percentBelow: -3.09,
+    symbol: "ICICIBANK",
+    currentPrice: 1098.25,
+    ema200: 1145.60,
+    percentBelow: -4.13,
     pattern: "Piercing Pattern",
-    volume: "28.4M",
-    change: 2.76,
+    volume: "15.8M",
+    change: 2.43,
+  },
+  {
+    symbol: "WIPRO",
+    currentPrice: 456.30,
+    ema200: 475.80,
+    percentBelow: -4.10,
+    pattern: "Doji",
+    volume: "4.9M",
+    change: 1.92,
   },
 ];
 
@@ -84,7 +93,7 @@ const PATTERNS = [
 ];
 
 export function StockScreener() {
-  const [watchlist, setWatchlist] = useState("AAPL, TSLA, NVDA, MSFT, AMD, GOOGL, META, AMZN");
+  const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>(PATTERNS);
   const [emaThreshold, setEmaThreshold] = useState([10]);
   const [isScanning, setIsScanning] = useState(false);
@@ -120,7 +129,8 @@ export function StockScreener() {
         <div className="flex h-14 items-center gap-4 px-4">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-6 w-6 text-primary" />
-            <h1 className="font-mono text-lg font-semibold">Stock Screener</h1>
+            <h1 className="font-mono text-lg font-semibold">Indian Stock Screener</h1>
+            <Badge variant="secondary" className="text-xs font-normal">NSE/BSE</Badge>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <Button
@@ -142,14 +152,14 @@ export function StockScreener() {
             <div>
               <h3 className="mb-3 text-sm font-semibold">Watchlist</h3>
               <Textarea
-                placeholder="Enter symbols (comma-separated)"
+                placeholder="Enter NSE/BSE symbols (comma-separated)"
                 value={watchlist}
                 onChange={(e) => setWatchlist(e.target.value)}
                 className="min-h-24 font-mono text-sm"
                 data-testid="input-watchlist"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Comma-separated stock symbols
+                NSE/BSE symbols (e.g., RELIANCE, TCS, INFY)
               </p>
             </div>
 
@@ -224,7 +234,7 @@ export function StockScreener() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold font-mono" data-testid="text-total-scanned">8</div>
-                  <p className="text-xs text-muted-foreground">Stocks in watchlist</p>
+                  <p className="text-xs text-muted-foreground">NSE/BSE stocks in watchlist</p>
                 </CardContent>
               </Card>
 
@@ -248,7 +258,7 @@ export function StockScreener() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="text-market-status">Open</div>
-                  <p className="text-xs text-muted-foreground">NYSE 9:30 AM - 4:00 PM ET</p>
+                  <p className="text-xs text-muted-foreground">NSE 9:15 AM - 3:30 PM IST</p>
                 </CardContent>
               </Card>
             </div>
@@ -307,10 +317,10 @@ export function StockScreener() {
                               {stock.symbol}
                             </TableCell>
                             <TableCell className="text-right font-mono font-medium">
-                              ${stock.currentPrice.toFixed(2)}
+                              ₹{stock.currentPrice.toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right font-mono">
-                              ${stock.ema200.toFixed(2)}
+                              ₹{stock.ema200.toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right">
                               <span className="font-mono font-medium text-destructive">
@@ -369,7 +379,7 @@ export function StockScreener() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold font-mono">
-                      ${selectedStock.currentPrice.toFixed(2)}
+                      ₹{selectedStock.currentPrice.toFixed(2)}
                     </div>
                   </CardContent>
                 </Card>
@@ -381,7 +391,7 @@ export function StockScreener() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold font-mono">
-                      ${selectedStock.ema200.toFixed(2)}
+                      ₹{selectedStock.ema200.toFixed(2)}
                     </div>
                   </CardContent>
                 </Card>
@@ -435,12 +445,12 @@ export function StockScreener() {
               <Input
                 id="api-key"
                 type="password"
-                placeholder="Enter your stock data API key"
+                placeholder="Enter your NSE/BSE data API key"
                 className="mt-2"
                 data-testid="input-api-key"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Get your free API key from Alpha Vantage or similar provider
+                Free: Indian-Stock-Market-API (GitHub) | Paid: Global Datafeeds, TrueData, Upstox, DhanHQ
               </p>
             </div>
             <div className="flex items-center justify-between">
