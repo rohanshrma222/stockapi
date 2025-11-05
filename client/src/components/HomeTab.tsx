@@ -213,9 +213,17 @@ export function HomeTab() {
                   <div className={`p-4 rounded-lg border-2 ${closestEMA?.name === "200 EMA" ? 'border-primary bg-primary/5' : 'border-border'}`}>
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-sm font-medium text-muted-foreground">200 EMA</p>
-                      {closestEMA?.name === "200 EMA" && (
-                        <Badge variant="default" className="text-xs">Closest</Badge>
-                      )}
+                      <div className="flex gap-2">
+                        <Badge 
+                          variant={stockData.currentPrice > stockData.ema200 ? "default" : "destructive"} 
+                          className="text-xs"
+                        >
+                          {stockData.currentPrice > stockData.ema200 ? "Above" : "Below"}
+                        </Badge>
+                        {closestEMA?.name === "200 EMA" && (
+                          <Badge variant="outline" className="text-xs">Closest</Badge>
+                        )}
+                      </div>
                     </div>
                     <p className="text-2xl font-bold font-mono">₹{stockData.ema200.toFixed(2)}</p>
                     <p className="text-xs text-muted-foreground mt-1">

@@ -27,7 +27,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { HomeTab } from "./HomeTab";
 
 //todo: remove mock functionality
-const MOCK_STOCKS = [
+const MOCK_STOCKS_BELOW_200 = [
   {
     symbol: "RELIANCE",
     currentPrice: 2456.75,
@@ -84,7 +84,56 @@ const MOCK_STOCKS = [
   },
 ];
 
-const PATTERNS = [
+//todo: remove mock functionality
+const MOCK_STOCKS_ABOVE_200 = [
+  {
+    symbol: "TATAMOTORS",
+    currentPrice: 985.40,
+    ema200: 920.15,
+    percentAbove: 7.09,
+    pattern: "Bearish Engulfing",
+    volume: "18.5M",
+    change: -1.85,
+  },
+  {
+    symbol: "LT",
+    currentPrice: 3542.80,
+    ema200: 3380.50,
+    percentAbove: 4.80,
+    pattern: "Shooting Star",
+    volume: "5.2M",
+    change: -2.12,
+  },
+  {
+    symbol: "AXISBANK",
+    currentPrice: 1125.60,
+    ema200: 1050.30,
+    percentAbove: 7.17,
+    pattern: "Evening Star",
+    volume: "9.8M",
+    change: -1.45,
+  },
+  {
+    symbol: "SUNPHARMA",
+    currentPrice: 1685.25,
+    ema200: 1620.80,
+    percentAbove: 3.98,
+    pattern: "Bearish Harami",
+    volume: "4.7M",
+    change: -0.95,
+  },
+  {
+    symbol: "MARUTI",
+    currentPrice: 12450.30,
+    ema200: 11850.60,
+    percentAbove: 5.06,
+    pattern: "Dark Cloud Cover",
+    volume: "2.1M",
+    change: -1.35,
+  },
+];
+
+const BULLISH_PATTERNS = [
   "Bullish Engulfing",
   "Hammer",
   "Morning Star",
@@ -93,31 +142,47 @@ const PATTERNS = [
   "Doji",
 ];
 
+const BEARISH_PATTERNS = [
+  "Bearish Engulfing",
+  "Shooting Star",
+  "Evening Star",
+  "Bearish Harami",
+  "Dark Cloud Cover",
+  "Hanging Man",
+];
+
 type Tab = {
   id: number;
   name: string;
-  type: "home" | "screener";
+  type: "home" | "below200" | "above200";
 };
 
 export function StockScreener() {
   const [tabs, setTabs] = useState<Tab[]>([
     { id: 0, name: "Home", type: "home" },
-    { id: 1, name: "B200 EMA", type: "screener" }
+    { id: 1, name: "B200 EMA", type: "below200" },
+    { id: 2, name: "A200 EMA", type: "above200" }
   ]);
   const [activeTabId, setActiveTabId] = useState(0);
-  const [nextTabId, setNextTabId] = useState(2);
+  const [nextTabId, setNextTabId] = useState(3);
   
   const [watchlist, setWatchlist] = useState("RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, WIPRO, LT, TATAMOTORS");
-  const [selectedPatterns, setSelectedPatterns] = useState<string[]>(PATTERNS);
+  const [selectedPatterns, setSelectedPatterns] = useState<string[]>(BULLISH_PATTERNS);
   const [emaThreshold, setEmaThreshold] = useState([10]);
   const [isScanning, setIsScanning] = useState(false);
-  const [results, setResults] = useState(MOCK_STOCKS);
-  const [selectedStock, setSelectedStock] = useState<typeof MOCK_STOCKS[0] | null>(null);
+  const [belowResults, setBelowResults] = useState(MOCK_STOCKS_BELOW_200);
+  const [aboveResults, setAboveResults] = useState(MOCK_STOCKS_ABOVE_200);
+  const [selectedStock, setSelectedStock] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSettings, setShowSettings] = useState(false);
 
-  const addTab = () => {
-    const newTab = { id: nextTabId, name: `B200 EMA ${nextTabId}`, type: "screener" as const };
+  const addTab = (tabType: "below200" | "above200") => {
+    const isBelow = tabType === "below200";
+    const newTab = { 
+      id: nextTabId, 
+      name: isBelow ? `B200 EMA` : `A200 EMA`, 
+      type: tabType 
+    };
     setTabs([...tabs, newTab]);
     setActiveTabId(nextTabId);
     setNextTabId(nextTabId + 1);
@@ -145,7 +210,8 @@ export function StockScreener() {
     setIsScanning(true);
     setTimeout(() => {
       setIsScanning(false);
-      setResults(MOCK_STOCKS);
+      setBelowResults(MOCK_STOCKS_BELOW_200);
+      setAboveResults(MOCK_STOCKS_ABOVE_200);
     }, 1500);
   };
 
@@ -157,11 +223,16 @@ export function StockScreener() {
     );
   };
 
-  const filteredResults = results.filter(stock =>
+  const activeTab = tabs.find(tab => tab.id === activeTabId);
+  const isBelow200Tab = activeTab?.type === "below200";
+  const isAbove200Tab = activeTab?.type === "above200";
+  
+  const currentResults = isBelow200Tab ? belowResults : aboveResults;
+  const currentPatterns = isBelow200Tab ? BULLISH_PATTERNS : BEARISH_PATTERNS;
+  
+  const filteredResults = currentResults.filter(stock =>
     stock.symbol.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  const activeTab = tabs.find(tab => tab.id === activeTabId);
 
   return (
     <div className="min-h-screen bg-background">
@@ -201,16 +272,6 @@ export function StockScreener() {
                 )}
               </div>
             ))}
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 flex-shrink-0"
-              onClick={addTab}
-              data-testid="button-add-tab"
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
           </div>
 
           <div className="flex items-center gap-2 ml-4">
@@ -248,9 +309,11 @@ export function StockScreener() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-sm font-semibold">Bullish Patterns</h3>
+              <h3 className="mb-3 text-sm font-semibold">
+                {isBelow200Tab ? "Bullish Patterns" : "Bearish Patterns"}
+              </h3>
               <div className="space-y-2">
-                {PATTERNS.map((pattern) => (
+                {currentPatterns.map((pattern) => (
                   <div key={pattern} className="flex items-center space-x-2">
                     <Checkbox
                       id={pattern}
@@ -283,7 +346,7 @@ export function StockScreener() {
                 data-testid="slider-ema-threshold"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Max % below 200 EMA
+                Max % {isBelow200Tab ? "below" : "above"} 200 EMA
               </p>
             </div>
 
@@ -329,9 +392,11 @@ export function StockScreener() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold font-mono text-primary" data-testid="text-matches-found">
-                    {results.length}
+                    {currentResults.length}
                   </div>
-                  <p className="text-xs text-muted-foreground">Below EMA with bullish pattern</p>
+                  <p className="text-xs text-muted-foreground">
+                    {isBelow200Tab ? "Below EMA with bullish pattern" : "Above EMA with bearish pattern"}
+                  </p>
                 </CardContent>
               </Card>
 
@@ -376,7 +441,9 @@ export function StockScreener() {
                         <TableHead className="font-semibold">Symbol</TableHead>
                         <TableHead className="font-semibold text-right">Current Price</TableHead>
                         <TableHead className="font-semibold text-right">200 EMA</TableHead>
-                        <TableHead className="font-semibold text-right">% Below</TableHead>
+                        <TableHead className="font-semibold text-right">
+                          % {isBelow200Tab ? "Below" : "Above"}
+                        </TableHead>
                         <TableHead className="font-semibold">Pattern</TableHead>
                         <TableHead className="font-semibold text-right">Volume</TableHead>
                         <TableHead className="font-semibold text-right">Change</TableHead>
@@ -407,8 +474,8 @@ export function StockScreener() {
                               ₹{stock.ema200.toFixed(2)}
                             </TableCell>
                             <TableCell className="text-right">
-                              <span className="font-mono font-medium text-destructive">
-                                {stock.percentBelow.toFixed(2)}%
+                              <span className={`font-mono font-medium ${isBelow200Tab ? 'text-destructive' : 'text-chart-2'}`}>
+                                {('percentBelow' in stock ? stock.percentBelow : stock.percentAbove).toFixed(2)}%
                               </span>
                             </TableCell>
                             <TableCell>
@@ -442,7 +509,7 @@ export function StockScreener() {
       </div>
       )}
 
-      {activeTab?.type === "screener" && (
+      {(activeTab?.type === "below200" || activeTab?.type === "above200") && (
         <>
       <Dialog open={!!selectedStock} onOpenChange={(open) => !open && setSelectedStock(null)}>
         <DialogContent className="max-w-2xl" data-testid="dialog-stock-detail">
