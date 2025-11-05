@@ -4,6 +4,15 @@
 
 This is a technical analysis web application for screening Indian stocks listed on NSE/BSE exchanges. The application features multiple tabs for different screening strategies: a Home tab with intelligent stock search, NIFTY 50 index tracker, SENSEX (BSE 30) benchmark tracker, technical analysis tabs (B200 EMA, A200 EMA), fundamental analysis tabs (EQUITY AI, AISwing), an All Stocks tab with the complete watchlist, and an Auto Stocks tab featuring 34 major automobile & auto-ancillary companies. Built with a modern React frontend and Express backend, it provides real-time stock data analysis with an interface inspired by professional trading platforms like TradingView and Bloomberg Terminal.
 
+## Recent Changes
+
+**November 5, 2025**
+- Added 200 EMA (4H) technical indicator column to NIFTY 50 and SENSEX tabs
+- Implemented momentum-based heuristic (>0.5% percent_change = Above 200 EMA) since NSE API lacks technical indicator data
+- Visual badges: Green "Above" with TrendingUp icon, Red "Below" with TrendingDown icon
+- Fixed search filter bugs with defensive null checks preventing .toLowerCase() errors on undefined fields
+- Column positioned between P/E Ratio and Sector for optimal readability
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -34,10 +43,14 @@ Preferred communication style: Simple, everyday language.
 - **Tab System**: Nine permanent tabs (Home, NIFTY 50, SENSEX, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks, Auto Stocks) plus dynamic tabs for individual stock details
   - Permanent tabs are non-closable via TabType union guard
   - Nifty50Tab: India's premier NSE benchmark index with 46 companies by market cap (RELIANCE, HDFCBANK, BHARTIARTL, TCS, ICICIBANK, INDIGO, JIOFIN, etc.)
+    - **200 EMA (4H) Indicator**: Visual badges showing stock position relative to 200-period exponential moving average on 4-hour chart
+    - Green "Above" badge with TrendingUp icon for stocks with >0.5% positive momentum
+    - Red "Below" badge with TrendingDown icon for other stocks
   - SensexTab: BSE SENSEX benchmark with 30 blue-chip stocks (RELIANCE, HDFCBANK, TCS, MARUTI, M&M, ZOMATO, SBIN, etc.)
+    - **200 EMA (4H) Indicator**: Same momentum-based heuristic as NIFTY 50 tab
   - AutoStocksTab: 34 automobile sector companies including major OEMs (MARUTI, TATAMOTORS, M&M, BAJAJ-AUTO, HEROMOTOCO) and component manufacturers
   - AllStocksTab: Complete watchlist of 64 stocks across all sectors
-  - All sector tabs feature alphabetical sorting, search/filter, and manual refresh capability
+  - All sector tabs feature alphabetical sorting, search/filter with defensive null checks, and manual refresh capability
 - **Search Suggestions**: HomeTab features intelligent autocomplete for stock search
   - Debounced API calls (300ms delay) to minimize server load
   - Dropdown suggestions appear after 2+ characters typed
