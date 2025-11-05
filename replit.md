@@ -36,6 +36,12 @@ Preferred communication style: Simple, everyday language.
   - AutoStocksTab: 34 automobile sector companies including major OEMs (MARUTI, TATAMOTORS, M&M, BAJAJ-AUTO, HEROMOTOCO) and component manufacturers
   - AllStocksTab: Complete watchlist of 64 stocks across all sectors
   - Both tabs feature alphabetical sorting, search/filter, and manual refresh capability
+- **Search Suggestions**: HomeTab features intelligent autocomplete for stock search
+  - Debounced API calls (300ms delay) to minimize server load
+  - Dropdown suggestions appear after 2+ characters typed
+  - Full keyboard navigation: ArrowDown/ArrowUp to navigate, Enter to select, Escape to close
+  - Click-outside handler to dismiss suggestions
+  - Displays stock symbol, company name, and exchange badge
 
 **State Management Strategy**
 - Server state via TanStack Query with conservative caching (staleTime: Infinity)
