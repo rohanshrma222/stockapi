@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a technical analysis web application for screening Indian stocks listed on NSE/BSE exchanges. The application features multiple tabs for different screening strategies: technical analysis tabs (B200 EMA, A200 EMA), fundamental analysis tabs (EQUITY AI, AISwing), a Home tab with stock search and charts, an All Stocks tab with the complete watchlist, and an Auto Stocks tab featuring 34 major automobile & auto-ancillary companies. Built with a modern React frontend and Express backend, it provides real-time stock data analysis with an interface inspired by professional trading platforms like TradingView and Bloomberg Terminal.
+This is a technical analysis web application for screening Indian stocks listed on NSE/BSE exchanges. The application features multiple tabs for different screening strategies: a Home tab with intelligent stock search, NIFTY 50 index tracker, technical analysis tabs (B200 EMA, A200 EMA), fundamental analysis tabs (EQUITY AI, AISwing), an All Stocks tab with the complete watchlist, and an Auto Stocks tab featuring 34 major automobile & auto-ancillary companies. Built with a modern React frontend and Express backend, it provides real-time stock data analysis with an interface inspired by professional trading platforms like TradingView and Bloomberg Terminal.
 
 ## User Preferences
 
@@ -31,11 +31,12 @@ Preferred communication style: Simple, everyday language.
 - Data visualization using Recharts for stock price charts
 - Form handling with React Hook Form and Zod validation
 - Custom hooks for mobile detection and toast notifications
-- **Tab System**: Seven permanent tabs (Home, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks, Auto Stocks) plus dynamic tabs for individual stock details
+- **Tab System**: Eight permanent tabs (Home, NIFTY 50, B200 EMA, A200 EMA, EQUITY AI, AISwing, All Stocks, Auto Stocks) plus dynamic tabs for individual stock details
   - Permanent tabs are non-closable via TabType union guard
+  - Nifty50Tab: India's premier benchmark index with top 50 companies by market cap (RELIANCE, HDFCBANK, BHARTIARTL, TCS, ICICIBANK, etc.)
   - AutoStocksTab: 34 automobile sector companies including major OEMs (MARUTI, TATAMOTORS, M&M, BAJAJ-AUTO, HEROMOTOCO) and component manufacturers
   - AllStocksTab: Complete watchlist of 64 stocks across all sectors
-  - Both tabs feature alphabetical sorting, search/filter, and manual refresh capability
+  - All sector tabs feature alphabetical sorting, search/filter, and manual refresh capability
 - **Search Suggestions**: HomeTab features intelligent autocomplete for stock search
   - Debounced API calls (300ms delay) to minimize server load
   - Dropdown suggestions appear after 2+ characters typed
